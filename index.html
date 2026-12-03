@@ -215,34 +215,42 @@ renderEvents();
   window.coupleDB = firebase.database();
 
   
+
 firebase.auth().onAuthStateChanged((user) => {
-  if (user) {
-    console.log("Firebase connected:", user.uid);
-    window.firebaseConnected = true;
-    window.currentCoupleUid = user.uid;
-  } else {
+  if (!user) {
     firebase.auth().signInAnonymously()
       .catch((error) => {
-        console.error("Firebase connection error:", error);
+        console.error("Login error:", error);
       });
+    return;
   }
-});
 
-// Shared couple space
-const coupleSpace = "jiajun-ailing";
+  const allowedUIDs = [
+    "ezkrtxLZLxXqHodKOCDiSy1J4i43",
+    "o1SaBEevakPYxUfa0P6CnOORkOn1"
+  ];
 
-window.coupleRef = window.coupleDB.ref(
-  "couples/" + coupleSpace
-);
+  if (!allowedUIDs.includes(user.uid)) {
+    console.error("This account is not authorized:", user.uid);
+    return;
+  }
 
-// Test shared database connection
-window.coupleRef.child("connection").set({
-  status: "connected",
-  updatedAt: Date.now()
-}).then(() => {
-  console.log("Couple space connected!");
-}).catch((error) => {
-  console.error("Couple space error:", error);
+  window.firebaseConnected = true;
+  window.currentCoupleUid = user.uid;
+
+  const coupleRef = firebase.database()
+    .ref("couples/jiajun-ailing");
+
+  window.coupleRef = coupleRef;
+
+  coupleRef.child("connection").set({
+    status: "connected",
+    updatedAt: Date.now()
+  }).then(() => {
+    console.log("Couple space connected!");
+  }).catch((error) => {
+    console.error("Database error:", error);
+  });
 });
 
   
