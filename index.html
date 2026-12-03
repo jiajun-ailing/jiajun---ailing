@@ -228,6 +228,24 @@ firebase.auth().onAuthStateChanged((user) => {
   }
 });
 
+// Shared couple space
+const coupleSpace = "jiajun-ailing";
+
+window.coupleRef = window.coupleDB.ref(
+  "couples/" + coupleSpace
+);
+
+// Test shared database connection
+window.coupleRef.child("connection").set({
+  status: "connected",
+  updatedAt: Date.now()
+}).then(() => {
+  console.log("Couple space connected!");
+}).catch((error) => {
+  console.error("Couple space error:", error);
+});
+
+  
 </script>
 </body>
 </html>
