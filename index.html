@@ -193,13 +193,11 @@ renderDiary();
 renderEvents();
 </script>
   
+
 <!-- Firebase connection -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-
-<script>
-  
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyCpzyzINyXl2SGauMfyitWYFQJmwC1bHg4",
@@ -223,12 +221,13 @@ const allowedUIDs = [
 
 const statusBox = document.createElement("div");
 statusBox.style.cssText =
-  "position:fixed;top:8px;left:8px;z-index:9999;background:white;padding:10px;border-radius:12px;font-size:12px;box-shadow:0 2px 10px #ddd";
+  "position:fixed;top:8px;left:8px;z-index:99999;background:white;padding:12px;border-radius:12px;font-size:13px;color:#624d54";
+statusBox.textContent = "正在连接...";
 document.body.appendChild(statusBox);
 
 auth.onAuthStateChanged(async (user) => {
   if (!user) {
-    statusBox.textContent = "正在登录 Firebase...";
+    statusBox.textContent = "正在登录...";
     try {
       await auth.signInAnonymously();
     } catch (error) {
@@ -238,7 +237,7 @@ auth.onAuthStateChanged(async (user) => {
   }
 
   if (!allowedUIDs.includes(user.uid)) {
-    statusBox.textContent = "账号不在授权名单内：" + user.uid;
+    statusBox.textContent = "UID 未授权：" + user.uid;
     return;
   }
 
@@ -249,14 +248,14 @@ auth.onAuthStateChanged(async (user) => {
       status: "connected",
       updatedAt: Date.now()
     });
-
     window.firebaseConnected = true;
     statusBox.textContent = "❤️ 情侣空间连接成功！";
   } catch (error) {
-    statusBox.textContent = "数据库写入失败：" + error.code;
+    statusBox.textContent = "写入失败：" + error.code;
   }
 });
 </script>
+
 
 </body>
 </html>
