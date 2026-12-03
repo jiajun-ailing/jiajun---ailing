@@ -226,9 +226,9 @@ firebase.auth().onAuthStateChanged((user) => {
   }
 
   const allowedUIDs = [
-    "ezkrtxLZLxXqHodKOCDiSy1J4i43",
-    "o1SaBEevakPYxUfa0P6CnOORkOn1"
-  ];
+  "842Ui3A8sTRXobBtJtaFsrFB7sC3",
+  "o1SaBEevakPYxUfa0P6CnOORkOn1"
+];
 
   if (!allowedUIDs.includes(user.uid)) {
     console.error("This account is not authorized:", user.uid);
