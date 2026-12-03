@@ -199,61 +199,64 @@ renderEvents();
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyCpzyzINyXl2SGauMfyitWYFQJmwC1bHg4",
-    authDomain: "couple-9c43c.firebaseapp.com",
-    databaseURL: "https://couple-9c43c-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "couple-9c43c",
-    storageBucket: "couple-9c43c.firebasestorage.app",
-    messagingSenderId: "788207809343",
-    appId: "1:788207809343:web:e56cb234bdc8a64790598a",
-    measurementId: "G-FP6CRE63TC"
-  };
-
-  firebase.initializeApp(firebaseConfig);
-
-  window.coupleDB = firebase.database();
-
   
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCpzyzINyXl2SGauMfyitWYFQJmwC1bHg4",
+  authDomain: "couple-9c43c.firebaseapp.com",
+  databaseURL: "https://couple-9c43c-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "couple-9c43c",
+  storageBucket: "couple-9c43c.firebasestorage.app",
+  messagingSenderId: "788207809343",
+  appId: "1:788207809343:web:e56cb234bdc8a64790598a"
+};
 
-firebase.auth().onAuthStateChanged((user) => {
-  if (!user) {
-    firebase.auth().signInAnonymously()
-      .catch((error) => {
-        console.error("Login error:", error);
-      });
-    return;
-  }
+firebase.initializeApp(firebaseConfig);
 
-  const allowedUIDs = [
+const auth = firebase.auth();
+const db = firebase.database();
+
+const allowedUIDs = [
   "842Ui3A8sTRXobBtJtaFsrFB7sC3",
   "o1SaBEevakPYxUfa0P6CnOORkOn1"
 ];
 
-  if (!allowedUIDs.includes(user.uid)) {
-    console.error("This account is not authorized:", user.uid);
+const statusBox = document.createElement("div");
+statusBox.style.cssText =
+  "position:fixed;top:8px;left:8px;z-index:9999;background:white;padding:10px;border-radius:12px;font-size:12px;box-shadow:0 2px 10px #ddd";
+document.body.appendChild(statusBox);
+
+auth.onAuthStateChanged(async (user) => {
+  if (!user) {
+    statusBox.textContent = "正在登录 Firebase...";
+    try {
+      await auth.signInAnonymously();
+    } catch (error) {
+      statusBox.textContent = "登录失败：" + error.code;
+    }
     return;
   }
 
-  window.firebaseConnected = true;
-  window.currentCoupleUid = user.uid;
+  if (!allowedUIDs.includes(user.uid)) {
+    statusBox.textContent = "账号不在授权名单内：" + user.uid;
+    return;
+  }
 
-  const coupleRef = firebase.database()
-    .ref("couples/jiajun-ailing");
+  window.coupleRef = db.ref("couples/jiajun-ailing");
 
-  window.coupleRef = coupleRef;
+  try {
+    await window.coupleRef.child("connection").set({
+      status: "connected",
+      updatedAt: Date.now()
+    });
 
-  coupleRef.child("connection").set({
-    status: "connected",
-    updatedAt: Date.now()
-  }).then(() => {
-    console.log("Couple space connected!");
-  }).catch((error) => {
-    console.error("Database error:", error);
-  });
+    window.firebaseConnected = true;
+    statusBox.textContent = "❤️ 情侣空间连接成功！";
+  } catch (error) {
+    statusBox.textContent = "数据库写入失败：" + error.code;
+  }
 });
-
-  
 </script>
+
 </body>
 </html>
