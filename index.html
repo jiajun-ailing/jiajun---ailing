@@ -192,5 +192,36 @@ updateDays();
 renderDiary();
 renderEvents();
 </script>
+  
+<!-- Firebase connection -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCpzyzINyXl2SGauMfyitWYFQJmwC1bHg4",
+    authDomain: "couple-9c43c.firebaseapp.com",
+    databaseURL: "https://couple-9c43c-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "couple-9c43c",
+    storageBucket: "couple-9c43c.firebasestorage.app",
+    messagingSenderId: "788207809343",
+    appId: "1:788207809343:web:e56cb234bdc8a64790598a",
+    measurementId: "G-FP6CRE63TC"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+
+  window.coupleDB = firebase.database();
+
+  firebase.auth().signInAnonymously()
+    .then(() => {
+      console.log("Firebase connected successfully!");
+      window.firebaseConnected = true;
+    })
+    .catch((error) => {
+      console.error("Firebase connection error:", error);
+    });
+</script>
 </body>
 </html>
