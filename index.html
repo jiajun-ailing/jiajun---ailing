@@ -251,7 +251,7 @@ auth.onAuthStateChanged(async (user) => {
     window.firebaseConnected = true;
     statusBox.textContent = "❤️ 情侣空间连接成功！";
   } catch (error) {
-    statusBox.textContent = "写入失败：" + error.code;
+    statusBox.textContent = "写入失败：" + (error.message || String(error));
   }
 });
 </script>
