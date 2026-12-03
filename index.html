@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff3f5">
+<title>jiajun & ailing ♡</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff7f5;color:#624d54;font-family:-apple-system,sans-serif;padding-bottom:80px}
+header{text-align:center;padding:30px 15px 20px}
+header h1{font-family:Georgia,serif;font-size:29px;font-weight:500}
+header p,.muted{color:#b18d98;font-size:13px}
+main{max-width:600px;margin:auto;padding:12px}
+.hero{background:linear-gradient(140deg,#f8dce5,#fff0e8);padding:25px;border-radius:25px;text-align:center}
+.days{font-size:48px;color:#bd718b;font-weight:bold;margin:10px}
+button{border:0;border-radius:14px;background:#e9a9bb;color:white;padding:12px 17px;font-size:14px}
+input,textarea{width:100%;padding:13px;border:1px solid #f0dce2;border-radius:12px;margin:7px 0;font:inherit;background:white;color:#624d54}
+textarea{min-height:100px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.tile{background:white;color:#765762;border:1px solid #f3e3e6;text-align:left;padding:18px;border-radius:20px;min-height:105px}
+.tile b{display:block;margin-top:9px}
+.tile small{color:#b18d98}
+.panel{display:none;background:white;border-radius:20px;padding:18px;margin-top:15px}
+.panel h2{font-size:19px}
+.entry{padding:12px 0;border-bottom:1px solid #f4e7e9;white-space:pre-wrap}
+.entry small{display:block;color:#b18d98;margin-bottom:5px}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.photos img{width:100%;border-radius:12px}
+.question{background:#fff0f3;padding:20px;border-radius:16px;line-height:1.7}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffaf8;border-top:1px solid #f2e2e5;display:flex;justify-content:space-around;padding:12px 0}
+nav button{background:transparent;color:#a47e8b;padding:7px}
+nav button.active{color:#c36f8c;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<div style="color:#c47d95;letter-spacing:3px">OUR LITTLE WORLD</div>
+<h1>jiajun & ailing ♡</h1>
+<p>一屋两人，三餐四季，慢慢喜欢你。</p>
+</header>
+
+<main>
+<section id="home">
+<div class="hero">
+<div style="font-size:27px">♡</div>
+<div>我们已经一起走过</div>
+<div class="days" id="days">0</div>
+<div> DAYS OF LOVE</div>
+<p id="since">我们的故事，从这里开始</p>
+<button onclick="setDate()">设置恋爱日期</button>
+</div>
+
+<div class="grid">
+<button class="tile" onclick="show('diary')">📖<b>情侣日记</b><small>记录我们的日常</small></button>
+<button class="tile" onclick="show('photos')">🖼️<b>照片墙</b><small>珍藏每个瞬间</small></button>
+<button class="tile" onclick="show('questions')">💌<b>每日问答</b><small>每天更了解彼此</small></button>
+<button class="tile" onclick="show('dates')">🎂<b>纪念日</b><small>记住重要日子</small></button>
+</div>
+</section>
+
+<section class="panel" id="diary">
+<h2>📖 情侣日记</h2>
+<input id="title" placeholder="今天的小标题">
+<textarea id="diaryText" placeholder="写下想珍藏的小故事……"></textarea>
+<button onclick="saveDiary()">保存日记</button>
+<div id="diaryList"></div>
+</section>
+
+<section class="panel" id="photos">
+<h2>🖼️ 我们的照片墙</h2>
+<input type="file" id="photoInput" accept="image/*" multiple>
+<p class="muted">照片暂时只保存在当前手机。</p>
+<div class="photos" id="photoList"></div>
+</section>
+
+<section class="panel" id="questions">
+<h2>💌 今日份小问题</h2>
+<div class="question" id="question">你最喜欢我们相处时的哪个小瞬间？</div>
+<br>
+<button onclick="nextQuestion()">换一个问题</button>
+</section>
+
+<section class="panel" id="dates">
+<h2>🎂 纪念日</h2>
+<input id="eventName" placeholder="纪念日名称">
+<input id="eventDate" type="date">
+<button onclick="saveEvent()">添加纪念日</button>
+<div id="eventList"></div>
+</section>
+
+<section class="panel" id="chat">
+<h2>💬 专属聊天</h2>
+<p class="muted">下一阶段连接 Firebase 后，就可以让你和 Ailing 实时聊天。</p>
+</section>
+</main>
+
+<nav>
+<button class="active" onclick="goHome(this)">♡ 首页</button>
+<button onclick="go('diary',this)">📖 日记</button>
+<button onclick="go('photos',this)">🖼️ 照片</button>
+<button onclick="go('chat',this)">💬 聊天</button>
+</nav>
+
+<script>
+function show(id){
+document.getElementById('home').style.display='none';
+document.querySelectorAll('.panel').forEach(x=>x.style.display='none');
+document.getElementById(id).style.display='block';
+}
+function go(id,b){
+show(id);
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+}
+function goHome(b){
+document.getElementById('home').style.display='block';
+document.querySelectorAll('.panel').forEach(x=>x.style.display='none');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+b.classList.add('active');
+}
+function setDate(){
+let d=prompt('输入在一起的日期（YYYY-MM-DD）');
+if(d){
+localStorage.loveDate=d;
+updateDays();
+}
+}
+function updateDays(){
+if(!localStorage.loveDate)return;
+let d=new Date(localStorage.loveDate+'T00:00:00');
+let days=Math.floor((new Date()-d)/86400000)+1;
+document.getElementById('days').textContent=Math.max(0,days);
+document.getElementById('since').textContent='从 '+localStorage.loveDate+' 开始';
+}
+function saveDiary(){
+let t=document.getElementById('title').value;
+let v=document.getElementById('diaryText').value;
+if(!v.trim())return alert('先写一点内容吧');
+let a=JSON.parse(localStorage.diaries||'[]');
+a.unshift({t:t||'我们的小日常',v,date:new Date().toLocaleString()});
+localStorage.diaries=JSON.stringify(a);
+document.getElementById('title').value='';
+document.getElementById('diaryText').value='';
+renderDiary();
+}
+function renderDiary(){
+let a=JSON.parse(localStorage.diaries||'[]');
+document.getElementById('diaryList').innerHTML=a.map(x=>'<div class="entry"><small>'+x.date+'</small><b>'+safe(x.t)+'</b><p>'+safe(x.v)+'</p></div>').join('');
+}
+function safe(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+let questions=[
+'你最喜欢我们相处时的哪个小瞬间？',
+'如果今天可以一起去旅行，你想去哪里？',
+'最近有什么事情让你觉得被爱着？',
+'你希望我们一起完成什么小目标？',
+'第一次见面时，你对我的印象是什么？',
+'你最喜欢我哪一个小习惯？',
+'你理想中的普通周末是什么样子？'
+];
+function nextQuestion(){
+document.getElementById('question').textContent=questions[Math.floor(Math.random()*questions.length)];
+}
+function saveEvent(){
+let n=document.getElementById('eventName').value;
+let d=document.getElementById('eventDate').value;
+if(!n||!d)return alert('请填写名称和日期');
+let a=JSON.parse(localStorage.events||'[]');
+a.push({n,d});
+localStorage.events=JSON.stringify(a);
+renderEvents();
+}
+function renderEvents(){
+let a=JSON.parse(localStorage.events||'[]');
+document.getElementById('eventList').innerHTML=a.map(x=>'<div class="entry"><b>'+safe(x.n)+'</b><p>'+x.d+'</p></div>').join('');
+}
+document.getElementById('photoInput').addEventListener('change',e=>{
+for(let f of e.target.files){
+let r=new FileReader();
+r.onload=()=>{
+let img=document.createElement('img');
+img.src=r.result;
+document.getElementById('photoList').appendChild(img);
+};
+r.readAsDataURL(f);
+}
+});
+updateDays();
+renderDiary();
+renderEvents();
+</script>
+</body>
+</html>
