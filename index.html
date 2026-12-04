@@ -69,10 +69,15 @@ nav button.active{color:#c36f8c;font-weight:bold}
 </section>
 
 <section class="panel" id="photos">
-<h2>🖼️ 我们的照片墙</h2>
-<input type="file" id="photoInput" accept="image/*" multiple>
-<p class="muted">照片暂时只保存在当前手机。</p>
-<div class="photos" id="photoList"></div>
+  <h2>🖼️ 我们的照片墙</h2>
+
+  <input type="file" id="photoInput" accept="image/*" multiple>
+
+  <button onclick="uploadCouplePhotos()">上传照片 ❤️</button>
+
+  <p id="photoStatus" class="muted">照片会同步到我们的情侣空间。</p>
+
+  <div class="photos" id="photoList"></div>
 </section>
 
 <section class="panel" id="questions">
@@ -331,7 +336,7 @@ const CLOUD_NAME = "bqqzyzii";
 const UPLOAD_PRESET = "couple_photos";
 
 async function uploadCouplePhoto() {
-  const file = document.getElementById("photoFile").files[0];
+  const file = document.getElementById("photoInput").files[0];
   const status = document.getElementById("photoStatus");
 
   if (!file) {
@@ -367,7 +372,7 @@ async function uploadCouplePhoto() {
       createdAt: Date.now()
     });
 
-    document.getElementById("photoFile").value = "";
+    document.getElementById("photoInput").value = "";
     status.textContent = "❤️ 上传成功！";
   } catch (error) {
     status.textContent = "上传失败：" + error.message;
