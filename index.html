@@ -319,7 +319,89 @@ window.diaryRef.on("value", (snapshot) => {
   }
 });
 </script>
+<section id="photoWall" class="card">
+  <h2>📸 我们的照片墙</h2>
+  <input type="file" id="photoFile" accept="image/*">
+  <button onclick="uploadCouplePhoto()">上传照片 ❤️</button>
+  <p id="photoStatus"></p>
+  <div id="photoList"></div>
+</section>
+<script>
+const CLOUD_NAME = "bqqzyzii";
+const UPLOAD_PRESET = "couple_photos";
 
+async function uploadCouplePhoto() {
+  const file = document.getElementById("photoFile").files[0];
+  const status = document.getElementById("photoStatus");
 
+  if (!file) {
+    status.textContent = "请先选择照片";
+    return;
+  }
+
+  if (!window.coupleRef || !window.firebaseConnected) {
+    status.textContent = "情侣空间尚未连接";
+    return;
+  }
+
+  status.textContent = "照片上传中...";
+
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", UPLOAD_PRESET);
+
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+      { method: "POST", body: formData }
+    );
+
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.error?.message || "上传失败");
+    }
+
+    await window.coupleRef.child("photos").push({
+      url: result.secure_url,
+      author: window.currentUserName,
+      createdAt: Date.now()
+    });
+
+    document.getElementById("photoFile").value = "";
+    status.textContent = "❤️ 上传成功！";
+  } catch (error) {
+    status.textContent = "上传失败：" + error.message;
+  }
+}
+
+function renderCouplePhotos(snapshot) {
+  const photos = [];
+
+  snapshot.forEach(item => {
+    photos.push({ id: item.key, ...item.val() });
+  });
+
+  photos.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+  document.getElementById("photoList").innerHTML = photos.map(photo => `
+    <div style="display:inline-block;width:46%;margin:1%">
+      <img src="${photo.url}" style="width:100%;border-radius:12px">
+      <p>${photo.author || ""}</p>
+      <button onclick="deleteCouplePhoto('${photo.id}')">删除</button>
+    </div>
+  `).join("");
+}
+
+async function deleteCouplePhoto(id) {
+  if (!confirm("确定删除这张照片吗？")) return;
+  await window.coupleRef.child("photos").child(id).remove();
+}
+
+window.addEventListener("load", () => {
+  if (window.coupleRef) {
+    window.coupleRef.child("photos").on("value", renderCouplePhotos);
+  }
+});
+</script>
 </body>
 </html>
