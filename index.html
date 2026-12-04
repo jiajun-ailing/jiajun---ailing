@@ -79,7 +79,15 @@ nav button.active{color:#c36f8c;font-weight:bold}
 
   <div class="photos" id="photoList"></div>
 </section>
+<div id="photoViewer"
+     onclick="closePhotoViewer()"
+     style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:999999;align-items:center;justify-content:center;padding:15px;">
 
+  <span style="position:absolute;top:25px;right:25px;color:white;font-size:32px;">×</span>
+
+  <img id="largePhoto"
+       style="max-width:100%;max-height:85vh;object-fit:contain;border-radius:12px;">
+</div>
 <section class="panel" id="questions">
 <h2>💌 今日份小问题</h2>
 <div class="question" id="question">你最喜欢我们相处时的哪个小瞬间？</div>
@@ -390,7 +398,9 @@ function renderCouplePhotos(snapshot) {
 
   document.getElementById("photoList").innerHTML = photos.map(photo => `
     <div style="display:inline-block;width:46%;margin:1%">
-      <img src="${photo.url}" style="width:100%;border-radius:12px">
+      <img src="${photo.url}"
+     onclick="openPhotoViewer('${photo.url}')"
+     style="width:100%;border-radius:12px;cursor:pointer">
       <p>${photo.author || ""}</p>
       <button onclick="deleteCouplePhoto('${photo.id}')">删除</button>
     </div>
@@ -402,7 +412,16 @@ async function deleteCouplePhoto(id) {
   await window.coupleRef.child("photos").child(id).remove();
 }
 
+function openPhotoViewer(url) {
+  const viewer = document.getElementById("photoViewer");
+  document.getElementById("largePhoto").src = url;
+  viewer.style.display = "flex";
+}
 
+function closePhotoViewer() {
+  document.getElementById("photoViewer").style.display = "none";
+  document.getElementById("largePhoto").src = "";
+}
 </script>
 </body>
 </html>
