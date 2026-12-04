@@ -413,6 +413,7 @@ async function deleteCouplePhoto(id) {
 }
 
 function openPhotoViewer(url) {
+  alert("照片点击成功！");
   const viewer = document.getElementById("photoViewer");
   document.getElementById("largePhoto").src = url;
   viewer.style.display = "flex";
