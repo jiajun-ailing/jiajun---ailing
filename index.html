@@ -291,7 +291,7 @@ auth.onAuthStateChanged(async (user) => {
   window.currentUserName = "Ailing";
 }
   window.coupleRef = db.ref("couples/jiajun-ailing");
-
+window.coupleRef.child("photos").on("value", renderCouplePhotos);
   window.diaryRef = window.coupleRef.child("diaries");
 window.diaryEntries = [];
 
