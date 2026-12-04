@@ -243,6 +243,18 @@ auth.onAuthStateChanged(async (user) => {
     return;
   }
 
+  if (
+  user.uid === "842Ui3A8sTRXobBtJtaFsrFB7sC3" ||
+  user.uid === "u6lYEeiSR7Q1c4VxTcPY8obRc8w1" ||
+  user.uid === "THcsH3rneRRI6Zy7BEis549Uodd2"
+) {
+  window.currentUserName = "Jiajun";
+} else if (
+  user.uid === "o1SaBEevakPYxUfa0P6CnOORkOn1" ||
+  user.uid === "J0k6D2KrBrZ8LcUIEnYXAlSwArZ2"
+) {
+  window.currentUserName = "Ailing";
+}
   window.coupleRef = db.ref("couples/jiajun-ailing");
 
   try {
