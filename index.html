@@ -134,23 +134,53 @@ let days=Math.floor((new Date()-d)/86400000)+1;
 document.getElementById('days').textContent=Math.max(0,days);
 document.getElementById('since').textContent='从 '+localStorage.loveDate+' 开始';
 }
-function saveDiary(){
-let t=document.getElementById('title').value;
-let v=document.getElementById('diaryText').value;
-if(!v.trim())return alert('先写一点内容吧');
-let a=JSON.parse(localStorage.diaries||'[]');
-a.unshift({t:t||'我们的小日常',v,date:new Date().toLocaleString()});
-localStorage.diaries=JSON.stringify(a);
-document.getElementById('title').value='';
-document.getElementById('diaryText').value='';
-renderDiary();
+async function saveDiary(){
+  const t = document.getElementById('title').value;
+  const v = document.getElementById('diaryText').value;
+
+  if (!v.trim()) return alert('先写一点内容吧');
+
+  if (!window.firebaseConnected || !window.diaryRef) {
+    return alert('情侣空间尚未连接，请稍后再试');
+  }
+
+  try {
+    await window.diaryRef.push({
+      title: t || '我们的小日常',
+      content: v,
+      author: window.currentUserName,
+      createdAt: Date.now(),
+      date: new Date().toLocaleString()
+    });
+
+    document.getElementById('title').value = '';
+    document.getElementById('diaryText').value = '';
+
+  } catch (error) {
+    alert('日记保存失败：' + error.message);
+  }
 }
-function renderDiary(){
-let a=JSON.parse(localStorage.diaries||'[]');
-document.getElementById('diaryList').innerHTML=a.map(x=>'<div class="entry"><small>'+x.date+'</small><b>'+safe(x.t)+'</b><p>'+safe(x.v)+'</p></div>').join('');
-}
+
 function safe(s){
-return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return String(s).replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+function renderDiary(){
+  const a = window.diaryEntries || [];
+
+  document.getElementById('diaryList').innerHTML = a.map(x => `
+    <div class="entry">
+      <small>${safe(x.author || '')} · ${safe(x.date || '')}</small>
+      <b>${safe(x.title || '')}</b>
+      <p>${safe(x.content || '')}</p>
+    </div>
+  `).join('');
 }
 let questions=[
 '你最喜欢我们相处时的哪个小瞬间？',
@@ -257,6 +287,26 @@ auth.onAuthStateChanged(async (user) => {
 }
   window.coupleRef = db.ref("couples/jiajun-ailing");
 
+  window.diaryRef = window.coupleRef.child("diaries");
+window.diaryEntries = [];
+
+window.diaryRef.on("value", (snapshot) => {
+  const entries = [];
+
+  snapshot.forEach((item) => {
+    entries.push({
+      id: item.key,
+      ...item.val()
+    });
+  });
+
+  entries.sort((a, b) =>
+    (b.createdAt || 0) - (a.createdAt || 0)
+  );
+
+  window.diaryEntries = entries;
+  renderDiary();
+});
   try {
     await window.coupleRef.child("connection").set({
       status: "connected",
