@@ -326,7 +326,7 @@ window.diaryRef.on("value", (snapshot) => {
 </script>
 <section id="photoWall" class="card">
   <h2>📸 我们的照片墙</h2>
-  <input type="file" id="photoFile" accept="image/*">
+  <input type="file" id="photoInput" accept="image/*">
   <button onclick="uploadCouplePhoto()">上传照片 ❤️</button>
   <p id="photoStatus"></p>
   <div id="photoList"></div>
@@ -402,11 +402,7 @@ async function deleteCouplePhoto(id) {
   await window.coupleRef.child("photos").child(id).remove();
 }
 
-window.addEventListener("load", () => {
-  if (window.coupleRef) {
-    window.coupleRef.child("photos").on("value", renderCouplePhotos);
-  }
-});
+
 </script>
 </body>
 </html>
